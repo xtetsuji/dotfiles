@@ -101,6 +101,11 @@ setopt EXTENDED_HISTORY
 # Emacs like keybind
 bindkey -e
 
+# Edit current command line with external editor like Bash/readline Ctrl-x Ctrl-e
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+
 bindkey -s '^g' 'git '
 
 #zmodload zsh/zprof && zprof
