@@ -1,7 +1,7 @@
 [user]
 	name = OGATA Tetsuji
 	email = tetsuji.ogata@gmail.com
-	signingkey = ~/.ssh/github2
+	signingkey = ~/.ssh/github2.pub
 
 [alias]
 	### shorthands
@@ -122,8 +122,5 @@
     path = .gitconfig.local
 [gpg]
 	format = ssh
-	program = ssh
 [commit]
 	gpgsign = true
-[gpg "ssh"]
-	allowedSignersFile = ~/.ssh/allowed_signers
