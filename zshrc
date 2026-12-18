@@ -79,7 +79,25 @@ PROMPT="$prompt_rc $prompt_dt $prompt_jc$PROMPT"
 ###
 ### completion
 ###
-autoload -Uz compinit && compinit
+autoload -Uz compinit
+
+function _lazy_compinit {
+    zle -M '補完を初期化しています…'
+    zle -R
+    if compinit ; then
+        # zoxide is loaded before compinit, so register its completion now.
+        if (( $+functions[__zoxide_z_complete] )) ; then
+            compdef __zoxide_z_complete cd
+        fi
+        bindkey '^I' expand-or-complete
+        zle -M '補完の初期化が完了しました'
+        zle expand-or-complete
+    else
+        zle -M '補完の初期化に失敗しました。次の Tab で再試行します'
+        return 1
+    fi
+}
+zle -N _lazy_compinit
 
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 
@@ -100,6 +118,7 @@ setopt EXTENDED_HISTORY
 
 # Emacs like keybind
 bindkey -e
+bindkey '^I' _lazy_compinit
 
 # Edit current command line with external editor like Bash/readline Ctrl-x Ctrl-e
 autoload -Uz edit-command-line
