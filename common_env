@@ -52,6 +52,8 @@ fi
 
 # git
 export GIT_PAGER='less -FRX'
+# Avoid checking sparse-checkout configuration on every prompt.
+export GIT_PS1_OMITSPARSESTATE=1
 
 # perldoc
 export PERLDOC_PAGER='less -FRX'
