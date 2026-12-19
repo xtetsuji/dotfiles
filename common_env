@@ -24,10 +24,8 @@ push_path_var ~/bin
 push_path_var ~/Dropbox/bin
 push_path_var /usr/local/bin
 push_path_var /opt/homebrew/bin
-# amp
-push_path_var ~/.local/bin
-# Antigravity
-push_path_var ~/.antigravity/antigravity/bin
+# Local CLI tools, including agy
+unshift_path_var ~/.local/bin
 unshift_path_var "$BREW_PREFIX/opt/coreutils/libexec/gnubin"
 unshift_path_var "$BREW_PREFIX/opt/gnu-tar/libexec/gnubin"
 unshift_path_var "$BREW_PREFIX/opt/zip/bin"
@@ -54,6 +52,8 @@ fi
 
 # git
 export GIT_PAGER='less -FRX'
+# Avoid checking sparse-checkout configuration on every prompt.
+export GIT_PS1_OMITSPARSESTATE=1
 
 # perldoc
 export PERLDOC_PAGER='less -FRX'
@@ -103,12 +103,14 @@ fi
 
 # see: http://d.hatena.ne.jp/hogem/20090411/1239451878
 # Ignore C-s for terminal stop.
-stty stop undef
+if is_interactive_shell && [ -t 0 ] ; then
+    stty stop undef
+fi
 
-set bell-style visible
-
-# avoid Ctrl-D logout.
-IGNOREEOF=3
+# avoid Ctrl-D logout in interactive shells.
+if is_interactive_shell ; then
+    IGNOREEOF=3
+fi
 
 function import-clr {
     local url=https://raw.githubusercontent.com/maxtsepkov/bash_colors/master/bash_colors.sh
@@ -129,7 +131,7 @@ if [ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ] ; then
 fi
 
 # direnv support (conditional)
-if exists direnv ; then
+if is_interactive_shell && exists direnv ; then
     shell=$(shell_name)
     if [ -n "$shell" ]; then
         eval "$(direnv hook $shell)"
@@ -157,19 +159,20 @@ push_path_var "$HOME/.codeium/windsurf/bin"
 ###
 ### plenv
 ###
-if [ -d $HOME/.plenv ] ; then
-    export PLENV_ROOT=$HOME/.plenv
-    export PATH=$PLENV_ROOT/bin:$PATH
-    eval "$(bkt --ttl=$BKT_TTL -- plenv init - ${SHELL##*/})"
+if [ -d "$HOME/.plenv" ] ; then
+    export PLENV_ROOT="$HOME/.plenv"
+    export PATH="$PLENV_ROOT/bin:$PATH"
+    # Reuse cached initialization while refreshing it in the background.
+    eval "$(bkt --ttl=24h --stale="$BKT_TTL" --env=PLENV_ROOT --env=PATH --discard-failures -- plenv init - "$(shell_name)")"
 fi
 
 ###
 ### rbenv
 ###
-if [ -d $HOME/.rbenv ] ; then
-    export RBENV_ROOT=$HOME/.rbenv
-    export PATH=$RBENV_ROOT/bin:$PATH
-    eval "$(bkt --ttl=$BKT_TTL -- rbenv init - ${SHELL##*/})"
+if [ -d "$HOME/.rbenv" ] ; then
+    export RBENV_ROOT="$HOME/.rbenv"
+    export PATH="$RBENV_ROOT/bin:$PATH"
+    eval "$(bkt --ttl="$BKT_TTL" -- rbenv init - "$(shell_name)")"
 fi
 
 ###
@@ -187,25 +190,12 @@ fi
 ###
 ### zoxide
 ###
-if exists zoxide && exists shell_name ; then
+if is_interactive_shell && exists zoxide && exists shell_name ; then
     ZO_SHELL=$(shell_name)
     if [ -n "$ZO_SHELL" ] ; then
         eval "$(bkt --ttl=$BKT_TTL -- zoxide init --cmd cd $ZO_SHELL)"
     fi
     unset ZO_SHELL
-fi
-
-###
-### mise
-###
-# mise (formerly rtx) - polyglot runtime manager
-# see: https://github.com/jdx/mise
-if exists mise && exists shell_name ; then
-    MISE_SHELL=$(shell_name)
-    if [ -n "$MISE_SHELL" ] ; then
-        eval "$(bkt --ttl=$BKT_TTL -- mise activate $MISE_SHELL)"
-    fi
-    unset MISE_SHELL
 fi
 
 ###

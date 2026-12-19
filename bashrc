@@ -15,6 +15,15 @@ fi
 ###
 source ~/.path_functions
 source ~/.common_env
+
+# Login shells can be non-interactive; keep environment overrides available
+# without loading aliases, prompts, completion, or Readline settings.
+if ! is_interactive_shell ; then
+    source_if_readable ~/.bash_secret
+    source_if_readable ~/.bashrc.local
+    return 0
+fi
+
 source ~/.bash_aliases
 source_if_readable ~/.bash_secret
 
@@ -96,7 +105,10 @@ fi
 ### keybind
 ###
 
-bind '"\C-g": "git "'
+if is_interactive_shell ; then
+    bind 'set bell-style visible'
+    bind '"\C-g": "git "'
+fi
 
 ###
 ### local setting (if exists)
