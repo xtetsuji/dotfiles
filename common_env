@@ -162,7 +162,8 @@ push_path_var "$HOME/.codeium/windsurf/bin"
 if [ -d "$HOME/.plenv" ] ; then
     export PLENV_ROOT="$HOME/.plenv"
     export PATH="$PLENV_ROOT/bin:$PATH"
-    eval "$(bkt --ttl="$BKT_TTL" -- plenv init - "$(shell_name)")"
+    # Reuse cached initialization while refreshing it in the background.
+    eval "$(bkt --ttl=24h --stale="$BKT_TTL" --env=PLENV_ROOT --env=PATH --discard-failures -- plenv init - "$(shell_name)")"
 fi
 
 ###
