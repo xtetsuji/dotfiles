@@ -1,6 +1,6 @@
 # -*- makefile -*-
 
-DOT_EXCLUDE_FILES_RE	= ^README\.md\$$|^Makefile\$$|^rclone\.sh\$$|^testproc\.sh\$$
+DOT_EXCLUDE_FILES_RE	= ^README\.md\$$|^Makefile\$$|^rclone\.sh\$$
 MANAGED_DOTFILES	= $(shell git ls-files '*' | grep -v '/' | grep -E -v "$(DOT_EXCLUDE_FILES_RE)" | sed -e 's|^|~/.|')
 
 usage:
