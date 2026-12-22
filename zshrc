@@ -36,8 +36,6 @@ source_if_readable ~/.bash_secret
 ###
 ### functions
 ###
-# NOTE: function_cd.zsh is disabled to prioritize zoxide's cd command
-# source_if_readable ~/.function_cd.zsh
 source_if_readable ~/.function_cdwt.shell
 
 ###
