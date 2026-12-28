@@ -98,6 +98,8 @@
 # [push]
 #        default = simple
 
+    fzfbranch = !git-fzfbranch.sh
+
 [init]
 	defaultBranch = main
 
