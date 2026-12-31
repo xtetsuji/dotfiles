@@ -12,6 +12,18 @@ and some version's Debian GNU/Linux environment.
 
 ## Features
 
+### Adaptive shell
+
+In interactive zsh, run `shell-min` to replace it with a minimal mksh.
+Run `shell-normal` in mksh to start the shell named by `SHELL` as a login
+shell (or zsh if `SHELL` is unset). This is normally the login shell, which
+may differ from the zsh that ran `shell-min`. Both commands refuse
+to switch while the shell has jobs. The current directory and exported
+environment are carried over, but shell functions and non-exported variables
+are not. mksh uses its own `~/.mksh_history` file. Install `mksh` first.
+In either shell, press Ctrl-X then Enter to insert the command for switching
+shells; press Enter again to run it.
+
 ### cdwt - Change Directory to git WorkTree
 
 Interactive git worktree directory selector command.

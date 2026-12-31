@@ -38,6 +38,33 @@ source_if_readable ~/.bash_secret
 ###
 source_if_readable ~/.function_cdwt.shell
 
+### Adaptive shell: switch to a minimal interactive mksh.
+typeset -g _adaptive_mksh_rc="${${(%):-%x}:A:h}/mkshrc"
+function shell-min {
+    if ! zmodload zsh/parameter ; then
+        print -u2 'shell-min: ジョブの状態を確認できません'
+        return 1
+    fi
+    if (( ${#jobstates} )) ; then
+        print -u2 'shell-min: ジョブが残っているため切り替えません'
+        return 1
+    fi
+    if (( ! $+commands[mksh] )) || [[ ! -r $_adaptive_mksh_rc ]] ; then
+        print -u2 'shell-min: mksh または設定ファイルが見つかりません'
+        return 1
+    fi
+    if [[ -n $HISTFILE ]] && ! fc -AI ; then
+        print -u2 'shell-min: 履歴を保存できませんでした'
+        return 1
+    fi
+    export ADAPTIVE_SHELL_ENV_SET=${+ENV} ADAPTIVE_SHELL_ENV_VALUE=${ENV-}
+    export ADAPTIVE_SHELL_HISTFILE_SET=${+HISTFILE} ADAPTIVE_SHELL_HISTFILE_VALUE=${HISTFILE-}
+    export ADAPTIVE_SHELL_RETURN_SHELL=${SHELL:-${commands[zsh]}}
+    export ENV=$_adaptive_mksh_rc
+    exec mksh
+}
+alias sh2min='shell-min'
+
 ###
 ### Prompt
 ###
@@ -124,6 +151,7 @@ zle -N edit-command-line
 bindkey '^X^E' edit-command-line
 
 bindkey -s '^g' 'git '
+bindkey -s '^X^M' 'sh2min'
 
 #zmodload zsh/zprof && zprof
 
