@@ -1,0 +1,38 @@
+# Minimal interactive shell for shell-min.
+# ENV is only used to load this file; restore the caller's value for children.
+if [ "${ADAPTIVE_SHELL_ENV_SET-0}" = 1 ]; then
+    ENV=$ADAPTIVE_SHELL_ENV_VALUE
+    export ENV
+else
+    unset ENV
+fi
+
+HISTFILE=$HOME/.mksh_history
+HISTSIZE=2000
+PS1='[minimal] $PWD $ '
+set -o emacs
+bind '^L=clear-screen'
+bind -m '^G=git '
+bind -m '^X^M=sh2norm'
+
+shell-normal() {
+    if [ -n "$(jobs -p)" ]; then
+        print -u2 'shell-normal: ジョブが残っているため切り替えません'
+        return 1
+    fi
+    if [ -z "${ADAPTIVE_SHELL_RETURN_SHELL-}" ] || [ ! -x "$ADAPTIVE_SHELL_RETURN_SHELL" ]; then
+        print -u2 'shell-normal: 戻り先のシェルが見つかりません'
+        return 1
+    fi
+    typeset return_shell=$ADAPTIVE_SHELL_RETURN_SHELL
+    if [ "${ADAPTIVE_SHELL_HISTFILE_SET-0}" = 1 ]; then
+        HISTFILE=$ADAPTIVE_SHELL_HISTFILE_VALUE
+        export HISTFILE
+    else
+        unset HISTFILE
+    fi
+    unset ADAPTIVE_SHELL_ENV_SET ADAPTIVE_SHELL_ENV_VALUE
+    unset ADAPTIVE_SHELL_HISTFILE_SET ADAPTIVE_SHELL_HISTFILE_VALUE ADAPTIVE_SHELL_RETURN_SHELL
+    exec "$return_shell" -l
+}
+alias sh2norm='shell-normal'
